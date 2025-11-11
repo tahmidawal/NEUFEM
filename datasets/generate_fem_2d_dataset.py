@@ -176,15 +176,23 @@ def load_data():
     print("F_interior range (original): [{:.6f}, {:.6f}]".format(F_interior.min(), F_interior.max()))
     print("alpha_interior range (original): [{:.6f}, {:.6f}]".format(alpha_interior.min(), alpha_interior.max()))
     
-    # Split into train/validation
-    n_train = int(0.8 * n_samples)
-    
-    # Shuffle the data
-    np.random.seed(42)
-    indices = np.random.permutation(n_samples)
-    
-    train_indices = indices[:n_train]
-    val_indices = indices[n_train:]
+    # Use saved splits if available; otherwise fall back to 80/20 split
+    if 'train_indices' in data and 'val_indices' in data and 'test_indices' in data:
+        train_indices = data['train_indices']
+        val_indices = data['val_indices']
+        test_indices = data['test_indices']
+        print("Using saved train/val/test splits: {}/{}/{} samples".format(
+            len(train_indices), len(val_indices), len(test_indices)))
+    else:
+        # Legacy behavior: 80/20 split
+        n_train = int(0.8 * n_samples)
+        np.random.seed(42)
+        indices = np.random.permutation(n_samples)
+        train_indices = indices[:n_train]
+        val_indices = indices[n_train:]
+        test_indices = np.array([], dtype=int)  # Empty test set for legacy
+        print("No split indices found; using legacy 80/20 split: {}/{} samples".format(
+            len(train_indices), len(val_indices)))
     
     # Convert to torch tensors and normalize
     import torch
@@ -205,6 +213,13 @@ def load_data():
     X_val = torch.FloatTensor(F_normalized[val_indices])
     Y_val = torch.FloatTensor(alpha_normalized[val_indices])
     
+    # Return test tensors if available
+    if len(test_indices) > 0:
+        X_test = torch.FloatTensor(F_normalized[test_indices])
+        Y_test = torch.FloatTensor(alpha_normalized[test_indices])
+    else:
+        X_test = Y_test = None
+    
     # Normalization parameters
     normalization_params = {
         'F_min': F_min, 'F_max': F_max,
@@ -214,8 +229,13 @@ def load_data():
     print(f"Dataset: {n_samples} samples, {F_interior.shape[1]} interior DOFs")
     print(f"Train: {len(X_train)} samples")
     print(f"Validation: {len(X_val)} samples")
+    if X_test is not None:
+        print(f"Test: {len(X_test)} samples")
     
-    return X_train, Y_train, X_val, Y_val, normalization_params
+    if X_test is not None:
+        return X_train, Y_train, X_val, Y_val, X_test, Y_test, normalization_params
+    else:
+        return X_train, Y_train, X_val, Y_val, normalization_params
 
 
 def generate_dataset(N=32, k_range=(1, 15), n_samples=None, save_file=True):
@@ -292,8 +312,19 @@ def generate_dataset(N=32, k_range=(1, 15), n_samples=None, save_file=True):
     total_time = time.time() - start_time
     print(f"Dataset generation complete! Total time: {total_time:.1f}s")
     
-    # Dataset statistics
-    print("\n=== Dataset Statistics ===")
+    # Split into train/val/test (70/15/15) with fixed seed for reproducibility
+    np.random.seed(42)
+    indices = np.random.permutation(n_samples)
+    
+    n_train = int(0.70 * n_samples)
+    n_val = int(0.15 * n_samples)
+    n_test = n_samples - n_train - n_val
+    
+    train_indices = indices[:n_train]
+    val_indices = indices[n_train:n_train + n_val]
+    test_indices = indices[n_train + n_val:]
+    
+    print(f"Split: {n_train} train, {n_val} val, {n_test} test")
     print(f"F_interior range: [{F_data.min():.6f}, {F_data.max():.6f}]")
     print(f"α_interior range: [{alpha_data.min():.6f}, {alpha_data.max():.6f}]")
     print(f"F_interior std: {F_data.std():.6f}")
@@ -323,7 +354,10 @@ def generate_dataset(N=32, k_range=(1, 15), n_samples=None, save_file=True):
                           interior_nodes=interior_nodes,
                           boundary_nodes=boundary_nodes,
                           mesh_N=N,
-                          k_range=k_range)
+                          k_range=k_range,
+                          train_indices=train_indices,
+                          val_indices=val_indices,
+                          test_indices=test_indices)
         
         print(f"\nDataset saved to: {filepath}")
         print(f"File size: {os.path.getsize(filepath) / 1024**2:.1f} MB")

@@ -26,6 +26,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 # Import model and data loading functions
 from model.two_matrix import DenseSpMV_TwoMatrix
+from model.two_cube import DenseSpMV_TwoCube
 from datasets.generate_fem_2d_dataset import load_data
 
 
@@ -181,7 +182,7 @@ def benchmark_inference_speed(model, X_val, device='cpu', num_runs=100):
 def main():
     parser = argparse.ArgumentParser(description='Train Dense Matrix SpMV models')
     parser.add_argument('--model', type=str, default='two_matrix', 
-                       choices=['two_matrix'])
+                       choices=['two_matrix', 'two_cube'])
     parser.add_argument('--epochs', type=int, default=150)
     parser.add_argument('--batch-size', type=int, default=32)
     parser.add_argument('--lr', type=float, default=0.001)
@@ -190,6 +191,7 @@ def main():
     parser.add_argument('--matrix-shape', type=str, default='auto',
                        help='Matrix shape as "m,n" or "auto" to try multiple')
     
+    parser.add_argument('--rank', type=int, default=2)
     args = parser.parse_args()
     
     # Set device
@@ -197,7 +199,11 @@ def main():
     print("Using device: {}".format(device))
     
     # Load data
-    X_train, Y_train, X_val, Y_val, normalization_params = load_data()
+    data_tuple = load_data()
+    if len(data_tuple) == 7:
+        X_train, Y_train, X_val, Y_val, X_test, Y_test, normalization_params = data_tuple
+    else:
+        X_train, Y_train, X_val, Y_val, normalization_params = data_tuple
     
     # Find valid matrix shapes
     valid_shapes = find_optimal_shapes(961)
@@ -213,7 +219,7 @@ def main():
         shapes_to_try = [(m, n)]
     
     # Determine models to train
-    model_types = ['two_matrix']
+    model_types = [args.model]
     
     # Create results directory
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -233,7 +239,10 @@ def main():
             print("="*60)
             
             # Create model
-            model = DenseSpMV_TwoMatrix(vector_dim=961, matrix_shape=shape)
+            if model_type == 'two_matrix':
+                model = DenseSpMV_TwoMatrix(vector_dim=961, matrix_shape=shape)
+            else:
+                model = DenseSpMV_TwoCube(vector_dim=961, matrix_shape=shape, rank=args.rank)
             
             model = model.to(device)
             
@@ -268,6 +277,7 @@ def main():
                         'model_state_dict': model.state_dict(),
                         'model_type': model_type,
                         'matrix_shape': shape,
+                        'rank': args.rank if model_type == 'two_cube' else None,
                         'val_loss': val_loss,
                         'relative_rmse': rel_rmse,
                         'mean_relative_error': mean_rel_error,

@@ -21,6 +21,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 # --- Neural Network Model ---
 # Import model
 from model.two_matrix import DenseSpMV_TwoMatrix
+from model.two_cube import DenseSpMV_TwoCube
 
 def normalize_to_range(data, target_min=-1, target_max=1):
     """Normalize data to target range [target_min, target_max]."""
@@ -38,8 +39,37 @@ def denormalize_from_range(normalized_data, original_min, original_max, target_m
     denormalized = unscaled * (original_max - original_min) + original_min
     return denormalized
 
+def load_test_sample(test_idx=None):
+    """Load a random or specific test sample from the dataset (if test split exists)."""
+    from datasets.generate_fem_2d_dataset import load_data
+    data_tuple = load_data()
+    if len(data_tuple) != 7:
+        raise FileNotFoundError("Dataset does not contain a test split. Regenerate dataset with train/val/test splits.")
+    _, _, _, _, X_test, Y_test, normalization_params = data_tuple
+    if X_test is None or len(X_test) == 0:
+        raise FileNotFoundError("Test split is empty. Regenerate dataset with train/val/test splits.")
+    if test_idx is None:
+        test_idx = np.random.randint(len(X_test))
+    if test_idx >= len(X_test):
+        raise IndexError(f"test_idx {test_idx} out of range for test set size {len(X_test)}")
+    # Return denormalized F and alpha for the specified test sample, plus its k params
+    # Load raw dataset to get k_params for test samples
+    import glob, os
+    dataset_files = glob.glob(os.path.join('data', '*.npz'))
+    if not dataset_files:
+        raise FileNotFoundError("No dataset files found in data/")
+    data = np.load(sorted(dataset_files)[-1])
+    test_indices = data['test_indices']
+    k_params_all = data['k_params']
+    k_test = k_params_all[test_indices[test_idx]]
+    # Denormalize
+    F_norm = X_test[test_idx].numpy()
+    alpha_norm = Y_test[test_idx].numpy()
+    F_denorm = denormalize_from_range(F_norm, normalization_params['F_min'], normalization_params['F_max'])
+    alpha_denorm = denormalize_from_range(alpha_norm, normalization_params['alpha_min'], normalization_params['alpha_max'])
+    return F_denorm, alpha_denorm, k_test, test_idx
+
 def load_trained_neural_network():
-    """Load the best trained neural network model."""
     print("Loading trained neural network...")
     
     # Find the most recent results directory (check save directory)
@@ -62,12 +92,20 @@ def load_trained_neural_network():
     # Load the model
     checkpoint = torch.load(model_file, map_location='cpu', weights_only=False)
     
-    # Get matrix shape from checkpoint
+    # Get matrix shape and model info from checkpoint
     matrix_shape = checkpoint.get('matrix_shape', (1, 961))
+    model_type = checkpoint.get('model_type', 'two_matrix')
+    rank = checkpoint.get('rank', 1) if model_type == 'two_cube' else None
     print("Model matrix shape: {}".format(matrix_shape))
+    print("Model type: {}".format(model_type))
+    if model_type == 'two_cube':
+        print("Model rank: {}".format(rank))
     
-    # Create model instance with correct shape
-    model = DenseSpMV_TwoMatrix(vector_dim=961, matrix_shape=matrix_shape)
+    # Create model instance with correct shape and type
+    if model_type == 'two_cube':
+        model = DenseSpMV_TwoCube(vector_dim=961, matrix_shape=matrix_shape, rank=rank)
+    else:
+        model = DenseSpMV_TwoMatrix(vector_dim=961, matrix_shape=matrix_shape)
     model.load_state_dict(checkpoint['model_state_dict'])
     model.eval()
     

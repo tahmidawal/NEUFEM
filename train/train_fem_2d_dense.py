@@ -288,8 +288,8 @@ def main():
                 scheduler.step()
                 
                 if (epoch + 1) % 30 == 0:
-                    print("Epoch {}/{}: Train={:.6f}, Val={:.6f}, RelRMSE={:.4f}%, Best={:.6f}".format(
-                        epoch+1, args.epochs, train_loss, val_loss, rel_rmse*100, best_val_loss))
+                    print("Epoch {}/{}: Train={:.2e}, Val={:.2e}, RelRMSE={:.2e}, Best={:.2e}".format(
+                        epoch+1, args.epochs, train_loss, val_loss, rel_rmse, best_val_loss))
             
             # Benchmark inference speed
             inference_time, throughput = benchmark_inference_speed(model, X_val, device)
@@ -310,8 +310,8 @@ def main():
             }
             
             print("\nResults for {} with shape {}:".format(model_type, shape))
-            print("  Best validation MSE: {:.6f}".format(best_val_loss))
-            print("  Best relative RMSE: {:.4f}%".format(best_relative_rmse * 100))
+            print("  Best validation MSE: {:.2e}".format(best_val_loss))
+            print("  Best relative RMSE: {:.2e}".format(best_relative_rmse))
             print("  Inference time: {:.2f} ms".format(inference_time))
             print("  Throughput: {:.0f} samples/sec".format(throughput))
     
@@ -353,18 +353,18 @@ def main():
     sorted_results = sorted(all_results.items(), key=lambda x: x[1]['best_val_loss'])
     
     print("\nModel Rankings (by validation MSE):")
-    print("{:<5} {:<25} {:<12} {:<12} {:<10} {:<12}".format('Rank', 'Model', 'Val MSE', 'Rel RMSE%', 'Params', 'Speed (ms)'))
+    print("{:<5} {:<25} {:<12} {:<12} {:<10} {:<12}".format('Rank', 'Model', 'Val MSE', 'Rel RMSE', 'Params', 'Speed (ms)'))
     print("-" * 80)
     
     for i, (key, res) in enumerate(sorted_results[:5], 1):
-        rel_rmse_pct = res.get('best_relative_rmse', 0) * 100
-        print("{:<5} {:<25} {:<12.6f} {:<12.4f} {:<10,} {:<12.2f}".format(
-            i, key, res['best_val_loss'], rel_rmse_pct, res['parameters'], res['inference_time_ms']))
+        rel_rmse = res.get('best_relative_rmse', 0)
+        print("{:<5} {:<25} {:<12.2e} {:<12.2e} {:<10,} {:<12.2f}".format(
+            i, key, res['best_val_loss'], rel_rmse, res['parameters'], res['inference_time_ms']))
     
     best_model = sorted_results[0][1]
     print("\nBest Dense Model:")
-    print("  MSE: {:.6f}".format(best_model['best_val_loss']))
-    print("  Relative RMSE: {:.4f}%".format(best_model.get('best_relative_rmse', 0) * 100))
+    print("  MSE: {:.2e}".format(best_model['best_val_loss']))
+    print("  Relative RMSE: {:.2e}".format(best_model.get('best_relative_rmse', 0)))
     print("  Parameters: {:,}".format(best_model['parameters']))
     print("  Matrix shape: {}".format(best_model['matrix_shape']))
     

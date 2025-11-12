@@ -1,0 +1,280 @@
+
+=============
+== PyTorch ==
+=============
+
+NVIDIA Release 24.11 (build 122402534)
+PyTorch Version 2.6.0a0+df5bbc0
+Container image Copyright (c) 2024, NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+Copyright (c) 2014-2024 Facebook Inc.
+Copyright (c) 2011-2014 Idiap Research Institute (Ronan Collobert)
+Copyright (c) 2012-2014 Deepmind Technologies    (Koray Kavukcuoglu)
+Copyright (c) 2011-2012 NEC Laboratories America (Koray Kavukcuoglu)
+Copyright (c) 2011-2013 NYU                      (Clement Farabet)
+Copyright (c) 2006-2010 NEC Laboratories America (Ronan Collobert, Leon Bottou, Iain Melvin, Jason Weston)
+Copyright (c) 2006      Idiap Research Institute (Samy Bengio)
+Copyright (c) 2001-2004 Idiap Research Institute (Ronan Collobert, Samy Bengio, Johnny Mariethoz)
+Copyright (c) 2015      Google Inc.
+Copyright (c) 2015      Yangqing Jia
+Copyright (c) 2013-2016 The Caffe contributors
+All rights reserved.
+
+Various files include modifications (c) NVIDIA CORPORATION & AFFILIATES.  All rights reserved.
+
+This container image and its contents are governed by the NVIDIA Deep Learning Container License.
+By pulling and using the container, you accept the terms and conditions of this license:
+https://developer.nvidia.com/ngc/nvidia-deep-learning-container-license
+WARNING: Detected NVIDIA GB10 GPU, which is not yet supported in this version of the container
+ERROR: No supported GPU(s) detected to run this container
+
+/usr/local/lib/python3.12/dist-packages/torch/cuda/__init__.py:235: UserWarning: 
+NVIDIA GB10 with CUDA capability sm_121 is not compatible with the current PyTorch installation.
+The current PyTorch install supports CUDA capabilities sm_80 sm_86 sm_90 compute_90.
+If you want to use the NVIDIA GB10 GPU with PyTorch, please check the instructions at https://pytorch.org/get-started/locally/
+
+  warnings.warn(
+/usr/local/lib/python3.12/dist-packages/torch/optim/lr_scheduler.py:62: UserWarning: The verbose parameter is deprecated. Please use get_last_lr() to access the learning rate.
+  warnings.warn(
+================================================================================
+NEUFENET: Neural Finite Element Network for 1D Poisson Equation
+================================================================================
+
+Device: cuda
+
+================================================================================
+STEP 1: Data Generation
+================================================================================
+Generating 400 PDE solutions at resolution 128...
+Dataset generated in 1.04 seconds
+Generating 50 PDE solutions at resolution 128...
+Dataset generated in 0.03 seconds
+Training samples: 400
+Validation samples: 50
+Mesh resolution: 128 elements, 129 nodes
+
+================================================================================
+STEP 2: Model Initialization
+================================================================================
+Model architecture:
+NEUFENET1D(
+  (input_conv): ConvBlock1D(
+    (conv): Conv1d(1, 16, kernel_size=(3,), stride=(1,), padding=(1,))
+    (norm): InstanceNorm1d(16, eps=1e-05, momentum=0.1, affine=False, track_running_stats=False)
+    (activation): LeakyReLU(negative_slope=0.2, inplace=True)
+  )
+  (encoder_blocks): ModuleList(
+    (0): EncoderBlock1D(
+      (conv1): ConvBlock1D(
+        (conv): Conv1d(16, 32, kernel_size=(3,), stride=(1,), padding=(1,))
+        (norm): InstanceNorm1d(32, eps=1e-05, momentum=0.1, affine=False, track_running_stats=False)
+        (activation): LeakyReLU(negative_slope=0.2, inplace=True)
+      )
+      (conv2): ConvBlock1D(
+        (conv): Conv1d(32, 32, kernel_size=(3,), stride=(1,), padding=(1,))
+        (norm): InstanceNorm1d(32, eps=1e-05, momentum=0.1, affine=False, track_running_stats=False)
+        (activation): LeakyReLU(negative_slope=0.2, inplace=True)
+      )
+      (downsample): Conv1d(32, 32, kernel_size=(2,), stride=(2,))
+    )
+    (1): EncoderBlock1D(
+      (conv1): ConvBlock1D(
+        (conv): Conv1d(32, 64, kernel_size=(3,), stride=(1,), padding=(1,))
+        (norm): InstanceNorm1d(64, eps=1e-05, momentum=0.1, affine=False, track_running_stats=False)
+        (activation): LeakyReLU(negative_slope=0.2, inplace=True)
+      )
+      (conv2): ConvBlock1D(
+        (conv): Conv1d(64, 64, kernel_size=(3,), stride=(1,), padding=(1,))
+        (norm): InstanceNorm1d(64, eps=1e-05, momentum=0.1, affine=False, track_running_stats=False)
+        (activation): LeakyReLU(negative_slope=0.2, inplace=True)
+      )
+      (downsample): Conv1d(64, 64, kernel_size=(2,), stride=(2,))
+    )
+  )
+  (bottleneck): Sequential(
+    (0): ConvBlock1D(
+      (conv): Conv1d(64, 128, kernel_size=(3,), stride=(1,), padding=(1,))
+      (norm): InstanceNorm1d(128, eps=1e-05, momentum=0.1, affine=False, track_running_stats=False)
+      (activation): LeakyReLU(negative_slope=0.2, inplace=True)
+    )
+    (1): ConvBlock1D(
+      (conv): Conv1d(128, 64, kernel_size=(3,), stride=(1,), padding=(1,))
+      (norm): InstanceNorm1d(64, eps=1e-05, momentum=0.1, affine=False, track_running_stats=False)
+      (activation): LeakyReLU(negative_slope=0.2, inplace=True)
+    )
+  )
+  (decoder_blocks): ModuleList(
+    (0): DecoderBlock1D(
+      (upsample): ConvTranspose1d(64, 64, kernel_size=(2,), stride=(2,))
+      (conv1): ConvBlock1D(
+        (conv): Conv1d(128, 32, kernel_size=(3,), stride=(1,), padding=(1,))
+        (norm): InstanceNorm1d(32, eps=1e-05, momentum=0.1, affine=False, track_running_stats=False)
+        (activation): LeakyReLU(negative_slope=0.2, inplace=True)
+      )
+      (conv2): ConvBlock1D(
+        (conv): Conv1d(32, 32, kernel_size=(3,), stride=(1,), padding=(1,))
+        (norm): InstanceNorm1d(32, eps=1e-05, momentum=0.1, affine=False, track_running_stats=False)
+        (activation): LeakyReLU(negative_slope=0.2, inplace=True)
+      )
+    )
+    (1): DecoderBlock1D(
+      (upsample): ConvTranspose1d(32, 32, kernel_size=(2,), stride=(2,))
+      (conv1): ConvBlock1D(
+        (conv): Conv1d(64, 16, kernel_size=(3,), stride=(1,), padding=(1,))
+        (norm): InstanceNorm1d(16, eps=1e-05, momentum=0.1, affine=False, track_running_stats=False)
+        (activation): LeakyReLU(negative_slope=0.2, inplace=True)
+      )
+      (conv2): ConvBlock1D(
+        (conv): Conv1d(16, 16, kernel_size=(3,), stride=(1,), padding=(1,))
+        (norm): InstanceNorm1d(16, eps=1e-05, momentum=0.1, affine=False, track_running_stats=False)
+        (activation): LeakyReLU(negative_slope=0.2, inplace=True)
+      )
+    )
+  )
+  (output_conv): Sequential(
+    (0): Conv1d(16, 8, kernel_size=(3,), stride=(1,), padding=(1,))
+    (1): InstanceNorm1d(8, eps=1e-05, momentum=0.1, affine=False, track_running_stats=False)
+    (2): LeakyReLU(negative_slope=0.2, inplace=True)
+    (3): Conv1d(8, 1, kernel_size=(3,), stride=(1,), padding=(1,))
+  )
+)
+
+Total parameters: 113,025
+
+================================================================================
+STEP 3: Training
+================================================================================
+Training on cuda
+Model parameters: 113,025
+--------------------------------------------------------------------------------
+Epoch  10/1000 | Train Loss: 0.289118 | Val Loss: 0.258066 | Rel-L2: 5.0832 | LR: 1.00e-03
+Epoch  20/1000 | Train Loss: 0.127557 | Val Loss: 0.117245 | Rel-L2: 2.1543 | LR: 1.00e-03
+Epoch  30/1000 | Train Loss: 0.079509 | Val Loss: 0.074163 | Rel-L2: 1.2242 | LR: 1.00e-03
+Epoch  40/1000 | Train Loss: 0.057266 | Val Loss: 0.053620 | Rel-L2: 1.1691 | LR: 1.00e-03
+Epoch  50/1000 | Train Loss: 0.043815 | Val Loss: 0.041745 | Rel-L2: 1.1398 | LR: 1.00e-03
+Epoch  60/1000 | Train Loss: 0.035029 | Val Loss: 0.033752 | Rel-L2: 1.0919 | LR: 1.00e-03
+Epoch  70/1000 | Train Loss: 0.028787 | Val Loss: 0.027717 | Rel-L2: 1.0486 | LR: 1.00e-03
+Epoch  80/1000 | Train Loss: 0.023980 | Val Loss: 0.023135 | Rel-L2: 1.0218 | LR: 1.00e-03
+Epoch  90/1000 | Train Loss: 0.020263 | Val Loss: 0.019639 | Rel-L2: 0.9994 | LR: 1.00e-03
+Epoch 100/1000 | Train Loss: 0.017334 | Val Loss: 0.016881 | Rel-L2: 0.9827 | LR: 1.00e-03
+Epoch 110/1000 | Train Loss: 0.015114 | Val Loss: 0.014608 | Rel-L2: 0.9724 | LR: 1.00e-03
+Epoch 120/1000 | Train Loss: 0.013222 | Val Loss: 0.012747 | Rel-L2: 0.9615 | LR: 1.00e-03
+Epoch 130/1000 | Train Loss: 0.011552 | Val Loss: 0.011109 | Rel-L2: 0.9538 | LR: 1.00e-03
+Epoch 140/1000 | Train Loss: 0.010205 | Val Loss: 0.009839 | Rel-L2: 0.9491 | LR: 1.00e-03
+Epoch 150/1000 | Train Loss: 0.009008 | Val Loss: 0.008706 | Rel-L2: 0.9416 | LR: 1.00e-03
+Epoch 160/1000 | Train Loss: 0.007975 | Val Loss: 0.007725 | Rel-L2: 0.9382 | LR: 1.00e-03
+Epoch 170/1000 | Train Loss: 0.007087 | Val Loss: 0.006835 | Rel-L2: 0.9354 | LR: 1.00e-03
+Epoch 180/1000 | Train Loss: 0.006304 | Val Loss: 0.006124 | Rel-L2: 0.9316 | LR: 1.00e-03
+Epoch 190/1000 | Train Loss: 0.005623 | Val Loss: 0.005474 | Rel-L2: 0.9288 | LR: 1.00e-03
+Epoch 200/1000 | Train Loss: 0.005061 | Val Loss: 0.004932 | Rel-L2: 0.9255 | LR: 1.00e-03
+Epoch 210/1000 | Train Loss: 0.004540 | Val Loss: 0.004377 | Rel-L2: 0.9247 | LR: 1.00e-03
+Epoch 220/1000 | Train Loss: 0.004077 | Val Loss: 0.003949 | Rel-L2: 0.9242 | LR: 1.00e-03
+Epoch 230/1000 | Train Loss: 0.003688 | Val Loss: 0.003599 | Rel-L2: 0.9197 | LR: 1.00e-03
+Epoch 240/1000 | Train Loss: 0.003301 | Val Loss: 0.003234 | Rel-L2: 0.9217 | LR: 1.00e-03
+Epoch 250/1000 | Train Loss: 0.002956 | Val Loss: 0.002882 | Rel-L2: 0.9204 | LR: 1.00e-03
+Epoch 260/1000 | Train Loss: 0.002673 | Val Loss: 0.002597 | Rel-L2: 0.9184 | LR: 1.00e-03
+Epoch 270/1000 | Train Loss: 0.002383 | Val Loss: 0.002330 | Rel-L2: 0.9177 | LR: 1.00e-03
+Epoch 280/1000 | Train Loss: 0.002158 | Val Loss: 0.002115 | Rel-L2: 0.9154 | LR: 1.00e-03
+Epoch 290/1000 | Train Loss: 0.001949 | Val Loss: 0.001884 | Rel-L2: 0.9163 | LR: 1.00e-03
+Epoch 300/1000 | Train Loss: 0.001749 | Val Loss: 0.001696 | Rel-L2: 0.9162 | LR: 1.00e-03
+Epoch 310/1000 | Train Loss: 0.001574 | Val Loss: 0.001541 | Rel-L2: 0.9169 | LR: 1.00e-03
+Epoch 320/1000 | Train Loss: 0.001408 | Val Loss: 0.001368 | Rel-L2: 0.9155 | LR: 1.00e-03
+Epoch 330/1000 | Train Loss: 0.001278 | Val Loss: 0.001244 | Rel-L2: 0.9135 | LR: 1.00e-03
+Epoch 340/1000 | Train Loss: 0.001149 | Val Loss: 0.001101 | Rel-L2: 0.9140 | LR: 1.00e-03
+Traceback (most recent call last):
+  File "/workspace/neufenet_1d.py", line 1260, in <module>
+Epoch 350/1000 | Train Loss: 0.001019 | Val Loss: 0.000987 | Rel-L2: 0.9143 | LR: 1.00e-03
+Epoch 360/1000 | Train Loss: 0.000901 | Val Loss: 0.000877 | Rel-L2: 0.9155 | LR: 1.00e-03
+Epoch 370/1000 | Train Loss: 0.000801 | Val Loss: 0.000774 | Rel-L2: 0.9153 | LR: 1.00e-03
+Epoch 380/1000 | Train Loss: 0.000717 | Val Loss: 0.000693 | Rel-L2: 0.9137 | LR: 1.00e-03
+Epoch 390/1000 | Train Loss: 0.000624 | Val Loss: 0.000616 | Rel-L2: 0.9128 | LR: 1.00e-03
+Epoch 400/1000 | Train Loss: 0.000557 | Val Loss: 0.000536 | Rel-L2: 0.9139 | LR: 1.00e-03
+Epoch 410/1000 | Train Loss: 0.000491 | Val Loss: 0.000474 | Rel-L2: 0.9123 | LR: 1.00e-03
+Epoch 420/1000 | Train Loss: 0.000421 | Val Loss: 0.000417 | Rel-L2: 0.9139 | LR: 1.00e-03
+Epoch 430/1000 | Train Loss: 0.000362 | Val Loss: 0.000363 | Rel-L2: 0.9123 | LR: 1.00e-03
+Epoch 440/1000 | Train Loss: 0.000305 | Val Loss: 0.000300 | Rel-L2: 0.9142 | LR: 1.00e-03
+Epoch 450/1000 | Train Loss: 0.000248 | Val Loss: 0.000258 | Rel-L2: 0.9120 | LR: 1.00e-03
+Epoch 460/1000 | Train Loss: 0.000211 | Val Loss: 0.000213 | Rel-L2: 0.9112 | LR: 1.00e-03
+Epoch 470/1000 | Train Loss: 0.000177 | Val Loss: 0.000175 | Rel-L2: 0.9147 | LR: 1.00e-03
+Epoch 480/1000 | Train Loss: 0.000137 | Val Loss: 0.000141 | Rel-L2: 0.9125 | LR: 1.00e-03
+Epoch 490/1000 | Train Loss: 0.000098 | Val Loss: 0.000110 | Rel-L2: 0.9112 | LR: 1.00e-03
+Epoch 500/1000 | Train Loss: 0.000067 | Val Loss: 0.000067 | Rel-L2: 0.9117 | LR: 1.00e-03
+Epoch 510/1000 | Train Loss: 0.000058 | Val Loss: 0.000049 | Rel-L2: 0.9130 | LR: 1.00e-03
+Epoch 520/1000 | Train Loss: 0.000031 | Val Loss: 0.000023 | Rel-L2: 0.9108 | LR: 1.00e-03
+Epoch 530/1000 | Train Loss: -0.000005 | Val Loss: 0.000013 | Rel-L2: 0.9092 | LR: 1.00e-03
+Epoch 540/1000 | Train Loss: -0.000023 | Val Loss: 0.000011 | Rel-L2: 0.9082 | LR: 1.00e-03
+Epoch 550/1000 | Train Loss: -0.000040 | Val Loss: -0.000025 | Rel-L2: 0.9113 | LR: 1.00e-03
+Epoch 560/1000 | Train Loss: -0.000072 | Val Loss: -0.000056 | Rel-L2: 0.9100 | LR: 5.00e-04
+Epoch 570/1000 | Train Loss: -0.000101 | Val Loss: -0.000076 | Rel-L2: 0.9082 | LR: 5.00e-04
+Epoch 580/1000 | Train Loss: -0.000106 | Val Loss: -0.000090 | Rel-L2: 0.9079 | LR: 5.00e-04
+Epoch 590/1000 | Train Loss: -0.000114 | Val Loss: -0.000095 | Rel-L2: 0.9074 | LR: 5.00e-04
+Epoch 600/1000 | Train Loss: -0.000122 | Val Loss: -0.000104 | Rel-L2: 0.9089 | LR: 5.00e-04
+Epoch 610/1000 | Train Loss: -0.000132 | Val Loss: -0.000092 | Rel-L2: 0.9052 | LR: 5.00e-04
+Epoch 620/1000 | Train Loss: -0.000139 | Val Loss: -0.000106 | Rel-L2: 0.9051 | LR: 5.00e-04
+Epoch 630/1000 | Train Loss: -0.000166 | Val Loss: -0.000129 | Rel-L2: 0.9061 | LR: 5.00e-04
+Epoch 640/1000 | Train Loss: -0.000154 | Val Loss: -0.000143 | Rel-L2: 0.9062 | LR: 5.00e-04
+Epoch 650/1000 | Train Loss: -0.000164 | Val Loss: -0.000140 | Rel-L2: 0.9071 | LR: 5.00e-04
+Epoch 660/1000 | Train Loss: -0.000179 | Val Loss: -0.000141 | Rel-L2: 0.9036 | LR: 5.00e-04
+Epoch 670/1000 | Train Loss: -0.000177 | Val Loss: -0.000153 | Rel-L2: 0.9039 | LR: 5.00e-04
+Epoch 680/1000 | Train Loss: -0.000178 | Val Loss: -0.000160 | Rel-L2: 0.9041 | LR: 5.00e-04
+Epoch 690/1000 | Train Loss: -0.000147 | Val Loss: -0.000122 | Rel-L2: 0.9026 | LR: 5.00e-04
+Epoch 700/1000 | Train Loss: -0.000212 | Val Loss: -0.000187 | Rel-L2: 0.9039 | LR: 2.50e-04
+Epoch 710/1000 | Train Loss: -0.000216 | Val Loss: -0.000192 | Rel-L2: 0.9026 | LR: 2.50e-04
+Epoch 720/1000 | Train Loss: -0.000208 | Val Loss: -0.000197 | Rel-L2: 0.9031 | LR: 2.50e-04
+Epoch 730/1000 | Train Loss: -0.000219 | Val Loss: -0.000200 | Rel-L2: 0.9021 | LR: 2.50e-04
+Epoch 740/1000 | Train Loss: -0.000224 | Val Loss: -0.000204 | Rel-L2: 0.9024 | LR: 2.50e-04
+Epoch 750/1000 | Train Loss: -0.000224 | Val Loss: -0.000202 | Rel-L2: 0.9028 | LR: 2.50e-04
+Epoch 760/1000 | Train Loss: -0.000232 | Val Loss: -0.000210 | Rel-L2: 0.9014 | LR: 2.50e-04
+Epoch 770/1000 | Train Loss: -0.000238 | Val Loss: -0.000213 | Rel-L2: 0.9009 | LR: 2.50e-04
+Epoch 780/1000 | Train Loss: -0.000241 | Val Loss: -0.000217 | Rel-L2: 0.9001 | LR: 2.50e-04
+Epoch 790/1000 | Train Loss: -0.000246 | Val Loss: -0.000218 | Rel-L2: 0.8986 | LR: 2.50e-04
+Epoch 800/1000 | Train Loss: -0.000251 | Val Loss: -0.000210 | Rel-L2: 0.8964 | LR: 2.50e-04
+Epoch 810/1000 | Train Loss: -0.000257 | Val Loss: -0.000233 | Rel-L2: 0.8977 | LR: 1.25e-04
+Epoch 820/1000 | Train Loss: -0.000257 | Val Loss: -0.000237 | Rel-L2: 0.8977 | LR: 1.25e-04
+Epoch 830/1000 | Train Loss: -0.000264 | Val Loss: -0.000237 | Rel-L2: 0.8973 | LR: 1.25e-04
+Epoch 840/1000 | Train Loss: -0.000260 | Val Loss: -0.000241 | Rel-L2: 0.8967 | LR: 1.25e-04
+Epoch 850/1000 | Train Loss: -0.000264 | Val Loss: -0.000241 | Rel-L2: 0.8972 | LR: 1.25e-04
+Epoch 860/1000 | Train Loss: -0.000272 | Val Loss: -0.000239 | Rel-L2: 0.8945 | LR: 1.25e-04
+Epoch 870/1000 | Train Loss: -0.000265 | Val Loss: -0.000247 | Rel-L2: 0.8953 | LR: 1.25e-04
+Epoch 880/1000 | Train Loss: -0.000276 | Val Loss: -0.000246 | Rel-L2: 0.8947 | LR: 1.25e-04
+Epoch 890/1000 | Train Loss: -0.000275 | Val Loss: -0.000254 | Rel-L2: 0.8942 | LR: 6.25e-05
+Epoch 900/1000 | Train Loss: -0.000278 | Val Loss: -0.000253 | Rel-L2: 0.8929 | LR: 6.25e-05
+Epoch 910/1000 | Train Loss: -0.000281 | Val Loss: -0.000259 | Rel-L2: 0.8933 | LR: 6.25e-05
+Epoch 920/1000 | Train Loss: -0.000294 | Val Loss: -0.000258 | Rel-L2: 0.8925 | LR: 6.25e-05
+Epoch 930/1000 | Train Loss: -0.000288 | Val Loss: -0.000261 | Rel-L2: 0.8928 | LR: 6.25e-05
+Epoch 940/1000 | Train Loss: -0.000295 | Val Loss: -0.000262 | Rel-L2: 0.8918 | LR: 6.25e-05
+Epoch 950/1000 | Train Loss: -0.000300 | Val Loss: -0.000261 | Rel-L2: 0.8910 | LR: 6.25e-05
+Epoch 960/1000 | Train Loss: -0.000292 | Val Loss: -0.000264 | Rel-L2: 0.8908 | LR: 6.25e-05
+Epoch 970/1000 | Train Loss: -0.000300 | Val Loss: -0.000264 | Rel-L2: 0.8901 | LR: 6.25e-05
+Epoch 980/1000 | Train Loss: -0.000301 | Val Loss: -0.000271 | Rel-L2: 0.8906 | LR: 3.13e-05
+Epoch 990/1000 | Train Loss: -0.000300 | Val Loss: -0.000272 | Rel-L2: 0.8897 | LR: 3.13e-05
+Epoch 1000/1000 | Train Loss: -0.000301 | Val Loss: -0.000272 | Rel-L2: 0.8900 | LR: 3.13e-05
+--------------------------------------------------------------------------------
+Training complete! Best val loss: -0.000273
+
+Training history saved to training_history.png
+
+================================================================================
+STEP 4: Convergence Testing
+================================================================================
+
+Testing convergence for k1=5, k2=15
+------------------------------------------------------------
+Generating 1 PDE solutions at resolution 64...
+Dataset generated in 0.00 seconds
+    main()
+  File "/workspace/neufenet_1d.py", line 1212, in main
+    convergence_results = test_convergence(
+                          ^^^^^^^^^^^^^^^^^
+  File "/workspace/neufenet_1d.py", line 958, in test_convergence
+    u_pred = model(f)
+             ^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/torch/nn/modules/module.py", line 1736, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.12/dist-packages/torch/nn/modules/module.py", line 1747, in _call_impl
+    return forward_call(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/neufenet_1d.py", line 548, in forward
+    u = u * self.bc_mask
+        ~~^~~~~~~~~~~~~~
+RuntimeError: The size of tensor a (65) must match the size of tensor b (129) at non-singleton dimension 2

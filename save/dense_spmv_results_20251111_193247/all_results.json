@@ -1,0 +1,15 @@
+{
+  "two_cube_31x31": {
+    "model_type": "two_cube",
+    "matrix_shape": [
+      31,
+      31
+    ],
+    "parameters": 4807,
+    "best_val_loss": 6.495612979051657e-06,
+    "best_relative_rmse": 0.03575805871332906,
+    "final_train_loss": 5.525585165742086e-06,
+    "inference_time_ms": 0.04793882369995117,
+    "throughput_samples_per_sec": 208599.19431043917
+  }
+}

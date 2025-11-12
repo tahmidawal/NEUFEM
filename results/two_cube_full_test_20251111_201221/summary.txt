@@ -1,0 +1,9 @@
+TwoCube Full Test Set Results
+Timestamp: 20251111_201221
+Samples tested: 150
+Mean Neural vs FEM error: 0.0559%
+Std deviation: 0.0451%
+Median error: 0.0482%
+Min error: 0.0011%
+Max error: 0.3189%
+95th percentile: 0.1427%

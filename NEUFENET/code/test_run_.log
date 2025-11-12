@@ -1,0 +1,16 @@
+========================================
+NEUFENET Convergence Tests
+========================================
+Workspace: /home/tahmid/Development/FEMNET/NEUFENET/code
+Results: /home/tahmid/Development/FEMNET/NEUFENET/code/test_results
+Timestamp: 20251110_210826
+========================================
+
+========================================
+TEST 1/5: FEM Ground Truth Verification
+========================================
+Unable to find image 'pytorch/pytorch:2.0-cuda11.8-cudnn8-runtime' locally
+docker: Error response from daemon: manifest for pytorch/pytorch:2.0-cuda11.8-cudnn8-runtime not found: manifest unknown: manifest unknown
+
+Run 'docker run --help' for more information
+❌ TEST 1 FAILED
